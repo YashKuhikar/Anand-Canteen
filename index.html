@@ -8,50 +8,130 @@
 <link rel="apple-touch-icon" href="anand_canteen_icon_192x192.png">
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Anand Canteen • QR Ordering & Kitchen</title>
-  
+
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"/>
-  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+
   <!-- Firebase Compat (v10) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  
+
   <style>
-    body { background: #0a0a0a; color: #f5f5f5; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; }
-    .header { background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid #222; }
-    .card { 
-      background: #111; 
-      border: 1px solid #222; 
-      border-radius: 1.25rem; 
-      overflow: hidden; 
-      transition: all 0.25s ease; 
-      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    body {
+      background: #0a0a0a;
+      color: #f5f5f5;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      margin: 0;
     }
-    .card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(249,115,22,0.15); }
-    .badge { position: absolute; top: 1rem; right: 1rem; padding: 0.35rem 0.85rem; font-size: 0.85rem; font-weight: 700; border-radius: 9999px; }
-    .veg { background: #22c55e; color: black; }
-    .nonveg { background: #ef4444; color: white; }
-    .btn-primary { background: #f97316; }
-    .btn-primary:hover { background: #ea580c; }
+
+    .header {
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #222;
+    }
+
+    .card {
+      background: #111;
+      border: 1px solid #222;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(249, 115, 22, 0.15);
+    }
+
+    .badge {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border-radius: 9999px;
+    }
+
+    .veg {
+      background: #22c55e;
+      color: black;
+    }
+
+    .nonveg {
+      background: #ef4444;
+      color: white;
+    }
+
+    .btn-primary {
+      background: #f97316;
+    }
+
+    .btn-primary:hover {
+      background: #ea580c;
+    }
+
     .status-badge {
       padding: 0.35rem 1rem;
       border-radius: 9999px;
       font-size: 0.9rem;
       font-weight: 600;
     }
-    .status-new     { background: #ef4444; color: white; }
-    .status-preparing { background: #f59e0b; color: white; }
-    .status-ready   { background: #22c55e; color: white; }
-    .status-delivered { background: #6b7280; color: white; }
-    .status-cancelled { background: #9ca3af; color: white; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 9999; align-items: center; justify-content: center; padding: 1rem; }
-    .modal-content { background: #111; border-radius: 1.25rem; max-width: 95%; width: 480px; max-height: 92vh; overflow-y: auto; padding: 1.75rem; border: 1px solid #333; }
-    
+
+    .status-new {
+      background: #ef4444;
+      color: white;
+    }
+
+    .status-preparing {
+      background: #f59e0b;
+      color: white;
+    }
+
+    .status-ready {
+      background: #22c55e;
+      color: white;
+    }
+
+    .status-delivered {
+      background: #6b7280;
+      color: white;
+    }
+
+    .status-cancelled {
+      background: #9ca3af;
+      color: white;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-content {
+      background: #111;
+      border-radius: 1.25rem;
+      max-width: 95%;
+      width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 1.75rem;
+      border: 1px solid #333;
+    }
+
     .track-float {
       position: fixed;
       top: 90px;
@@ -62,17 +142,19 @@
       width: 60px;
       height: 60px;
       border-radius: 50%;
-      box-shadow: 0 8px 20px rgba(249,115,22,0.45);
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
       transition: all 0.3s ease;
-      border: 2px solid rgba(255,255,255,0.25);
+      border: 2px solid rgba(255, 255, 255, 0.25);
     }
+
     .track-float:hover {
       transform: scale(1.15);
-      box-shadow: 0 12px 30px rgba(249,115,22,0.6);
+      box-shadow: 0 12px 30px rgba(249, 115, 22, 0.6);
     }
+
     .cancel-btn {
       background: #ef4444;
       padding: 0.6rem 1.2rem;
@@ -80,21 +162,25 @@
       font-weight: bold;
       transition: all 0.2s;
     }
+
     .cancel-btn:hover:not(:disabled) {
       background: #dc2626;
       transform: scale(1.05);
     }
+
     .cancel-btn:disabled {
       background: #4b5563;
       cursor: not-allowed;
       opacity: 0.7;
     }
+
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 1.5rem;
       margin-bottom: 2.5rem;
     }
+
     .stats-card {
       background: #1a1a1a;
       border-radius: 1rem;
@@ -103,29 +189,34 @@
       border: 1px solid #333;
       transition: transform 0.2s;
     }
+
     .stats-card:hover {
       transform: translateY(-4px);
     }
+
     .stats-label {
       color: #9ca3af;
       font-size: 1.1rem;
       margin-bottom: 0.5rem;
     }
+
     .stats-value {
       font-size: 2.5rem;
       font-weight: 800;
     }
+
     .history-modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.9);
+      background: rgba(0, 0, 0, 0.9);
       z-index: 9998;
       align-items: center;
       justify-content: center;
       padding: 1rem;
       overflow-y: auto;
     }
+
     .history-content {
       background: #111;
       border-radius: 1.25rem;
@@ -136,20 +227,25 @@
       padding: 2rem;
       border: 1px solid #333;
     }
+
     table {
       width: 100%;
       border-collapse: collapse;
     }
-    th, td {
+
+    th,
+    td {
       padding: 1rem;
       text-align: left;
       border-bottom: 1px solid #333;
     }
+
     th {
       background: #1a1a1a;
     }
   </style>
 </head>
+
 <body class="min-h-screen">
 
   <!-- Header -->
@@ -163,11 +259,7 @@
   </header>
 
   <!-- Floating Track Button -->
-  <button 
-    onclick="openTrackModal()"
-    class="track-float"
-    title="Track / Cancel Order"
-  >
+  <button onclick="openTrackModal()" class="track-float" title="Track / Cancel Order">
     <i class="fas fa-map-marker-alt"></i>
   </button>
 
@@ -178,18 +270,12 @@
         <h2 class="text-2xl md:text-3xl font-bold text-orange-400">Track / Cancel Order</h2>
         <button onclick="closeTrackModal()" class="text-5xl leading-none text-gray-400 hover:text-white">×</button>
       </div>
-      
+
       <div class="flex flex-col sm:flex-row gap-4 mb-6">
-        <input 
-          id="trackInputPopup" 
-          type="text" 
-          placeholder="Enter Order ID (order_xxxxxxxxxxxx)" 
-          class="flex-1 p-4 bg-gray-900 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none text-lg"
-        />
-        <button 
-          onclick="startTrackingPopup()"
-          class="btn-primary text-white px-10 py-4 rounded-xl font-bold text-lg transition hover:scale-105 whitespace-nowrap"
-        >
+        <input id="trackInputPopup" type="text" placeholder="Enter Order ID (order_xxxxxxxxxxxx)"
+          class="flex-1 p-4 bg-gray-900 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none text-lg" />
+        <button onclick="startTrackingPopup()"
+          class="btn-primary text-white px-10 py-4 rounded-xl font-bold text-lg transition hover:scale-105 whitespace-nowrap">
           Track
         </button>
       </div>
@@ -203,22 +289,21 @@
     <div class="modal-content">
       <div class="flex justify-between items-center mb-6">
         <h2 class="text-2xl font-bold text-indigo-400">Student Login</h2>
-        <button onclick="document.getElementById('loginModal').style.display='none'" 
+        <button onclick="document.getElementById('loginModal').style.display='none'"
           class="text-5xl leading-none text-gray-400 hover:text-white">×</button>
       </div>
-      
-      <input id="userEmail" type="email" placeholder="Enter your college email" 
+
+      <input id="userEmail" type="email" placeholder="Enter your college email"
         class="w-full p-4 mb-4 bg-gray-900 border border-gray-700 rounded-xl text-white">
-        
-      <input id="userPass" type="password" placeholder="Password" 
+
+      <input id="userPass" type="password" placeholder="Password"
         class="w-full p-4 mb-6 bg-gray-900 border border-gray-700 rounded-xl text-white">
-      
-      <button onclick="loginUser()" 
-        class="btn-primary text-white py-4 w-full rounded-xl font-bold text-xl">
+
+      <button onclick="loginUser()" class="btn-primary text-white py-4 w-full rounded-xl font-bold text-xl">
         Login
       </button>
-      
-      <button onclick="document.getElementById('loginModal').style.display='none'" 
+
+      <button onclick="document.getElementById('loginModal').style.display='none'"
         class="mt-4 text-gray-400 hover:text-white w-full text-center">
         Continue as Guest
       </button>
@@ -230,20 +315,23 @@
     <div class="history-content">
       <div class="flex justify-between items-center mb-6">
         <h2 class="text-3xl font-bold text-orange-400">Delivered Order History</h2>
-        <button onclick="document.getElementById('historyModal').style.display='none'" class="text-5xl leading-none text-gray-400 hover:text-white">×</button>
+        <button onclick="document.getElementById('historyModal').style.display='none'"
+          class="text-5xl leading-none text-gray-400 hover:text-white">×</button>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <div>
           <label class="block text-sm text-gray-400 mb-2">From Date</label>
-          <input type="date" id="historyFrom" class="w-full p-3 bg-gray-900 border border-gray-700 rounded-lg text-white">
+          <input type="date" id="historyFrom"
+            class="w-full p-3 bg-gray-900 border border-gray-700 rounded-lg text-white">
         </div>
         <div>
           <label class="block text-sm text-gray-400 mb-2">To Date</label>
           <input type="date" id="historyTo" class="w-full p-3 bg-gray-900 border border-gray-700 rounded-lg text-white">
         </div>
         <div class="flex items-end">
-          <button onclick="loadHistory()" class="btn-primary text-white px-8 py-3 rounded-xl font-bold w-full md:w-auto">
+          <button onclick="loadHistory()"
+            class="btn-primary text-white px-8 py-3 rounded-xl font-bold w-full md:w-auto">
             Apply Filter
           </button>
         </div>
@@ -280,10 +368,12 @@
 
   <!-- Mode Switch -->
   <section class="max-w-7xl mx-auto px-4 py-6 flex flex-wrap justify-center gap-6">
-    <button onclick="switchToCustomer()" class="px-12 py-5 bg-orange-600 hover:bg-orange-500 rounded-2xl font-bold text-xl transition transform hover:scale-105">
+    <button onclick="switchToCustomer()"
+      class="px-12 py-5 bg-orange-600 hover:bg-orange-500 rounded-2xl font-bold text-xl transition transform hover:scale-105">
       Customer Mode
     </button>
-    <button onclick="showAdminModal()" class="px-12 py-5 bg-gray-700 hover:bg-gray-600 rounded-2xl font-bold text-xl transition transform hover:scale-105">
+    <button onclick="showAdminModal()"
+      class="px-12 py-5 bg-gray-700 hover:bg-gray-600 rounded-2xl font-bold text-xl transition transform hover:scale-105">
       Kitchen / Admin Mode
     </button>
   </section>
@@ -292,9 +382,12 @@
   <div id="adminModal" class="modal">
     <div class="modal-content">
       <h2 class="text-2xl font-bold text-orange-400 mb-6 text-center">Kitchen / Admin Login</h2>
-      <input id="adminUser" type="text" placeholder="Username" class="w-full p-4 mb-4 bg-gray-900 border border-gray-700 rounded-xl text-white" value="admin">
-      <input id="adminPass" type="password" placeholder="Password" class="w-full p-4 mb-6 bg-gray-900 border border-gray-700 rounded-xl text-white">
-      <button onclick="loginAdmin()" class="btn-primary text-white py-4 w-full rounded-xl font-bold text-xl">Login</button>
+      <input id="adminUser" type="text" placeholder="Username"
+        class="w-full p-4 mb-4 bg-gray-900 border border-gray-700 rounded-xl text-white" value="admin">
+      <input id="adminPass" type="password" placeholder="Password"
+        class="w-full p-4 mb-6 bg-gray-900 border border-gray-700 rounded-xl text-white">
+      <button onclick="loginAdmin()"
+        class="btn-primary text-white py-4 w-full rounded-xl font-bold text-xl">Login</button>
       <button onclick="closeAdminModal()" class="mt-4 text-gray-400 hover:text-white w-full text-center">Cancel</button>
     </div>
   </div>
@@ -302,7 +395,7 @@
   <!-- Customer View -->
   <main id="customerView" class="max-w-7xl mx-auto px-4 pb-40">
     <div class="text-center mb-6">
-      <button onclick="document.getElementById('loginModal').style.display='flex'" 
+      <button onclick="document.getElementById('loginModal').style.display='flex'"
         class="bg-indigo-600 hover:bg-indigo-500 px-8 py-3 rounded-xl font-bold text-white">
         Login / My Orders
       </button>
@@ -311,7 +404,8 @@
 
     <div class="mb-8 max-w-md mx-auto">
       <label class="block text-lg font-medium mb-3 text-center">Select Your Table</label>
-      <select id="tableSelect" class="w-full p-4 bg-gray-900 border border-gray-700 rounded-2xl text-white text-lg focus:border-orange-500">
+      <select id="tableSelect"
+        class="w-full p-4 bg-gray-900 border border-gray-700 rounded-2xl text-white text-lg focus:border-orange-500">
         <option value="--">Choose Table</option>
         <option value="1">Table 1</option>
         <option value="2">Table 2</option>
@@ -326,19 +420,26 @@
       </select>
     </div>
 
-    <input id="searchInput" type="text" placeholder="Search dishes (Misal Pav, Chai...)" class="w-full p-4 mb-6 bg-gray-900 border border-gray-700 rounded-2xl text-white placeholder-gray-500 focus:border-orange-500" oninput="filterMenu()">
+    <input id="searchInput" type="text" placeholder="Search dishes (Misal Pav, Chai...)"
+      class="w-full p-4 mb-6 bg-gray-900 border border-gray-700 rounded-2xl text-white placeholder-gray-500 focus:border-orange-500"
+      oninput="filterMenu()">
 
     <div class="flex flex-wrap justify-center gap-4 mb-10">
-      <button class="filter-btn px-10 py-3 bg-gray-800 rounded-full font-medium transition active:scale-95 active" data-filter="all">All</button>
-      <button class="filter-btn px-10 py-3 bg-gray-800 rounded-full font-medium transition active:scale-95" data-filter="veg">Veg Only</button>
-      <button class="filter-btn px-10 py-3 bg-gray-800 rounded-full font-medium transition active:scale-95" data-filter="nonveg">Non-Veg</button>
+      <button class="filter-btn px-10 py-3 bg-gray-800 rounded-full font-medium transition active:scale-95 active"
+        data-filter="all">All</button>
+      <button class="filter-btn px-10 py-3 bg-gray-800 rounded-full font-medium transition active:scale-95"
+        data-filter="veg">Veg Only</button>
+      <button class="filter-btn px-10 py-3 bg-gray-800 rounded-full font-medium transition active:scale-95"
+        data-filter="nonveg">Non-Veg</button>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8" id="menuContainer"></div>
 
-    <button onclick="openCartModal()" class="fixed bottom-8 right-8 bg-orange-600 hover:bg-orange-500 text-white p-6 rounded-full shadow-2xl z-50 transition hover:scale-110">
+    <button onclick="openCartModal()"
+      class="fixed bottom-8 right-8 bg-orange-600 hover:bg-orange-500 text-white p-6 rounded-full shadow-2xl z-50 transition hover:scale-110">
       <i class="fas fa-shopping-cart text-3xl"></i>
-      <span id="cartBadge" class="absolute -top-2 -right-2 bg-red-600 text-xs font-bold rounded-full w-8 h-8 flex items-center justify-center border-4 border-black">0</span>
+      <span id="cartBadge"
+        class="absolute -top-2 -right-2 bg-red-600 text-xs font-bold rounded-full w-8 h-8 flex items-center justify-center border-4 border-black">0</span>
     </button>
   </main>
 
@@ -364,13 +465,16 @@
     <!-- Employee Management Section -->
     <div class="card p-6 mt-10">
       <h2 class="text-2xl font-bold text-orange-400 mb-4">Manage Employees</h2>
-      
+
       <div class="mb-8">
         <h3 class="text-xl font-semibold mb-4">Add New Employee</h3>
-        <input id="empName" placeholder="Employee Name" class="w-full p-3 mb-3 bg-gray-900 rounded-lg border border-gray-700">
-        <input id="empRole" placeholder="Role (Cook / Helper / Waiter)" class="w-full p-3 mb-3 bg-gray-900 rounded-lg border border-gray-700">
-        <input id="empSalary" type="number" placeholder="Per Day Salary (₹)" class="w-full p-3 mb-4 bg-gray-900 rounded-lg border border-gray-700">
-        
+        <input id="empName" placeholder="Employee Name"
+          class="w-full p-3 mb-3 bg-gray-900 rounded-lg border border-gray-700">
+        <input id="empRole" placeholder="Role (Cook / Helper / Waiter)"
+          class="w-full p-3 mb-3 bg-gray-900 rounded-lg border border-gray-700">
+        <input id="empSalary" type="number" placeholder="Per Day Salary (₹)"
+          class="w-full p-3 mb-4 bg-gray-900 rounded-lg border border-gray-700">
+
         <button onclick="addEmployee()" class="btn-primary w-full py-3 rounded-xl font-bold">
           Add Employee
         </button>
@@ -382,14 +486,16 @@
       <div class="mt-10">
         <h3 class="text-xl font-semibold mb-4">Calculate Monthly Salary</h3>
         <input id="salaryMonth" type="month" class="w-full p-3 mb-4 bg-gray-900 rounded-lg border border-gray-700">
-        <button onclick="calculateAllSalaries()" class="bg-purple-700 hover:bg-purple-600 w-full py-3 rounded-xl font-bold">
+        <button onclick="calculateAllSalaries()"
+          class="bg-purple-700 hover:bg-purple-600 w-full py-3 rounded-xl font-bold">
           Calculate Salary for All
         </button>
 
         <!-- NEW: Monthly Salary List -->
         <div class="mt-10">
           <h3 class="text-xl font-semibold mb-4">Monthly Salary List</h3>
-          <input id="salaryViewMonth" type="month" class="w-full p-3 mb-4 bg-gray-900 rounded-lg border border-gray-700">
+          <input id="salaryViewMonth" type="month"
+            class="w-full p-3 mb-4 bg-gray-900 rounded-lg border border-gray-700">
           <button onclick="loadSalaryList()" class="bg-blue-700 hover:bg-blue-600 w-full py-3 rounded-xl font-bold">
             Show Salaries
           </button>
@@ -398,18 +504,20 @@
       </div>
     </div>
 
-    <button onclick="document.getElementById('historyModal').style.display='flex'; loadHistory()" 
+    <button onclick="document.getElementById('historyModal').style.display='flex'; loadHistory()"
       class="bg-purple-700 hover:bg-purple-600 px-8 py-4 rounded-xl mb-8 font-bold text-white block mx-auto mt-10">
       📜 View Delivered Order History
     </button>
-    
-    <div id="newOrderAlert" class="hidden fixed top-6 right-6 bg-red-600 text-white px-8 py-5 rounded-2xl shadow-2xl animate-pulse z-50 flex items-center gap-4">
+
+    <div id="newOrderAlert"
+      class="hidden fixed top-6 right-6 bg-red-600 text-white px-8 py-5 rounded-2xl shadow-2xl animate-pulse z-50 flex items-center gap-4">
       <i class="fas fa-bell text-3xl"></i>
       <span class="font-bold text-xl">New Order!</span>
     </div>
 
-    <button onclick="location.reload()" class="bg-blue-700 hover:bg-blue-600 px-8 py-4 rounded-xl mb-8 font-bold">Refresh</button>
-    
+    <button onclick="location.reload()"
+      class="bg-blue-700 hover:bg-blue-600 px-8 py-4 rounded-xl mb-8 font-bold">Refresh</button>
+
     <div id="ordersContainer" class="space-y-8"></div>
   </main>
 
@@ -420,30 +528,40 @@
         <h2 class="text-3xl font-bold text-orange-400">Cart • Table <span id="cartTable"></span></h2>
         <button onclick="closeCartModal()" class="text-5xl text-gray-400 hover:text-white">×</button>
       </div>
-      
+
       <div id="cartList" class="mb-8 space-y-6"></div>
-      
+
       <div class="flex justify-between text-3xl font-bold mb-6">
         <span>Total:</span>
         <span id="cartTotal">₹0</span>
       </div>
 
-      <input id="customerPhone" type="tel" placeholder="Phone (for order updates)" class="w-full p-4 mb-6 bg-gray-900 border border-gray-700 rounded-xl text-white text-lg"/>
-      
+      <input id="customerPhone" type="tel" placeholder="Phone (for order updates)"
+        class="w-full p-4 mb-6 bg-gray-900 border border-gray-700 rounded-xl text-white text-lg" />
+
       <div class="text-center mb-8">
         <h4 class="text-2xl font-bold text-green-400 mb-4">Pay with UPI</h4>
-        <img src="upi-qr.jpeg" 
+        <!-- <img src="upi-qr.jpeg" 
      alt="UPI QR" 
-     class="mx-auto w-64 h-64 md:w-72 md:h-72 object-contain border-4 border-green-600 rounded-2xl mb-4">
+     class="mx-auto w-64 h-64 md:w-72 md:h-72 object-contain border-4 border-green-600 rounded-2xl mb-4"> -->
+        <div id="qrcode"
+     class="mx-auto flex items-center justify-center 
+            bg-white w-64 h-64 md:w-72 md:h-72
+            border-4 border-green-600 rounded-2xl mb-4">
+</div>
         <p class="text-xl font-semibold text-orange-400">₹<span id="qrTotal">0</span></p>
       </div>
 
-      <button onclick="placeOrder()" class="btn-primary text-white py-5 w-full rounded-xl text-xl font-bold">Pay & Confirm Order</button>
+      <button onclick="placeOrder()" class="btn-primary text-white py-5 w-full rounded-xl text-xl font-bold">Pay &
+        Confirm Order</button>
     </div>
   </div>
 
-  
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>/ -->
+  <!-- <script src="qrcode.min.js"></script> -->
+  <script src="yourScript.js"></script>
   <script>
     // ───────────────────────────────
     // CONFIG & STATE
@@ -546,16 +664,16 @@
     // MENU & CART
     // ───────────────────────────────
     const menuItems = [
-  { name: "Anda Kari", price: 80, veg: false, desc: "Spicy egg curry", img: "anda kari.jpg" },
-  { name: "Chicken Curry", price: 150, veg: false, desc: "Fresh chicken curry", img: "chicken.jpg" },
-  { name: "Biryani", price: 180, veg: false, desc: "Aromatic chicken biryani", img: "biryani.jpg" },
-  { name: "Paneer Tikka", price: 120, veg: true, desc: "Grilled paneer with spices", img: "paneer tickka.jpg" },
-  { name: "Gulab Jamun", price: 60, veg: true, desc: "Sweet milk dumplings", img: "gulabjamun.jpg" },
-  { name: "Chai", price: 12, veg: true, desc: "Hot masala chai", img: "chai.jpg" },
-  { name: "Misal Pav", price: 65, veg: true, desc: "Spicy misal with pav", img: "misal pav.jpg" },
-  { name: "Poha", price: 45, veg: true, desc: "Onion, sev, peanuts poha", img: "poha.jpg" }
-];
-;
+      { name: "Anda Kari", price: 80, veg: false, desc: "Spicy egg curry", img: "anda kari.jpg" },
+      { name: "Chicken Curry", price: 150, veg: false, desc: "Fresh chicken curry", img: "chicken.jpg" },
+      { name: "Biryani", price: 180, veg: false, desc: "Aromatic chicken biryani", img: "biryani.jpg" },
+      { name: "Paneer Tikka", price: 120, veg: true, desc: "Grilled paneer with spices", img: "paneer tickka.jpg" },
+      { name: "Gulab Jamun", price: 60, veg: true, desc: "Sweet milk dumplings", img: "gulabjamun.jpg" },
+      { name: "Chai", price: 12, veg: true, desc: "Hot masala chai", img: "chai.jpg" },
+      { name: "Misal Pav", price: 65, veg: true, desc: "Spicy misal with pav", img: "misal pav.jpg" },
+      { name: "Poha", price: 45, veg: true, desc: "Onion, sev, peanuts poha", img: "poha.jpg" }
+    ];
+    ;
 
     function renderMenu(items = menuItems) {
       els.menuContainer.innerHTML = items.map(item => `
@@ -568,7 +686,7 @@
             <h3 class="text-xl font-bold mb-1">${item.name}</h3>
             <p class="text-orange-400 text-2xl font-extrabold mb-2">₹${item.price}</p>
             <p class="text-gray-400 mb-4 text-sm">${item.desc}</p>
-            <button onclick="addItemToCart('${item.name.replace(/'/g,"\\'")}', ${item.price}, ${item.veg}, '${item.desc.replace(/'/g,"\\'")}', '${item.img.replace(/'/g,"\\'")}')" 
+            <button onclick="addItemToCart('${item.name.replace(/'/g, "\\'")}', ${item.price}, ${item.veg}, '${item.desc.replace(/'/g, "\\'")}', '${item.img.replace(/'/g, "\\'")}')" 
               class="btn-primary text-white py-3 w-full rounded-xl font-bold hover:scale-105 transition">
               Add to Cart
             </button>
@@ -592,8 +710,8 @@
 
     function filterMenu() {
       const term = document.getElementById('searchInput').value.toLowerCase().trim();
-      const filtered = menuItems.filter(item => 
-        item.name.toLowerCase().includes(term) || 
+      const filtered = menuItems.filter(item =>
+        item.name.toLowerCase().includes(term) ||
         item.desc.toLowerCase().includes(term)
       );
       renderMenu(filtered);
@@ -611,32 +729,44 @@
     }
 
     function openCartModal() {
-      if (cart.length === 0) return alert("Cart is empty!");
+  if (cart.length === 0) return alert("Cart is empty!");
 
-      let total = 0;
-      let html = '';
+  let total = 0;
+  let html = '';
 
-      cart.forEach((item, idx) => {
-        total += item.price;
-        html += `
-          <div class="flex justify-between items-center border-b border-gray-800 pb-4">
-            <div>
-              <p class="font-bold">${item.name}</p>
-              <p class="text-sm text-gray-400">${item.desc}</p>
-            </div>
-            <div class="text-right">
-              <p class="font-bold text-orange-400">₹${item.price}</p>
-              <button onclick="removeFromCart(${idx})" class="text-red-500 text-sm mt-1">Remove</button>
-            </div>
-          </div>
-        `;
-      });
+  cart.forEach((item, idx) => {
+    total += item.price;
+    html += `
+      <div class="flex justify-between items-center border-b border-gray-800 pb-4">
+        <div>
+          <p class="font-bold">${item.name}</p>
+          <p class="text-sm text-gray-400">${item.desc}</p>
+        </div>
+        <div class="text-right">
+          <p class="font-bold text-orange-400">₹${item.price}</p>
+          <button onclick="removeFromCart(${idx})" class="text-red-500 text-sm mt-1">Remove</button>
+        </div>
+      </div>
+    `;
+  });
 
-      els.cartList.innerHTML = html || '<p class="text-center text-gray-400 py-10">Cart is empty</p>';
-      els.cartTotal.textContent = `₹${total}`;
-      els.qrTotal.textContent = total;
-      els.cartModal.style.display = 'flex';
-    }
+  els.cartList.innerHTML = html;
+  els.cartTotal.textContent = `₹${total}`;
+  els.qrTotal.textContent = total;
+
+  // ✅ FIRST show modal
+  els.cartModal.style.display = "flex";
+
+  // ✅ THEN generate QR (important delay)
+  setTimeout(() => {
+    const inputPhone = document.getElementById('customerPhone').value.trim() || "guest";
+    const upiId = "8999540672@ybl";
+
+    const upiLink = `upi://pay?pa=${upiId}&pn=Anand%20Canteen&am=${total}&cu=INR&tn=Table${currentTable}-Ph${inputPhone}`;
+
+    generateQR(upiLink);
+  }, 100);
+}
 
     function closeCartModal() {
       els.cartModal.style.display = 'none';
@@ -658,7 +788,7 @@
 
       const upiId = "8999540672@ybl";
       const upiLink = `upi://pay?pa=${upiId}&pn=Anand%20Canteen&am=${total}&cu=INR&tn=Table${currentTable}-Ph${inputPhone}`;
-
+      // generateQR(upiLink)
       if (confirm("Open UPI app to pay? After payment click OK to confirm order.")) {
         window.open(upiLink, '_blank');
 
@@ -676,7 +806,7 @@
           });
 
           alert(`Order placed! ID: ${orderId}\nYou can cancel within 2 minutes.`);
-          
+
           cart = [];
           localStorage.removeItem('cart');
           updateCartCount();
@@ -729,15 +859,15 @@
         const timeLeft = Math.max(0, Math.floor((data.canCancelUntil - now) / 1000));
 
         const statusInfo = {
-          paid_upi:    { text: "Payment Done • Waiting", color: "text-green-400", emoji: "🟢" },
-          new:         { text: "Received", color: "text-yellow-400", emoji: "🆕" },
-          preparing:   { text: "Preparing", color: "text-orange-400", emoji: "👨‍🍳" },
-          ready:       { text: "Ready", color: "text-green-400", emoji: "✅" },
-          delivered:   { text: "Delivered", color: "text-gray-400", emoji: "📦" },
-          cancelled:   { text: "Cancelled", color: "text-gray-400", emoji: "❌" }
+          paid_upi: { text: "Payment Done • Waiting", color: "text-green-400", emoji: "🟢" },
+          new: { text: "Received", color: "text-yellow-400", emoji: "🆕" },
+          preparing: { text: "Preparing", color: "text-orange-400", emoji: "👨‍🍳" },
+          ready: { text: "Ready", color: "text-green-400", emoji: "✅" },
+          delivered: { text: "Delivered", color: "text-gray-400", emoji: "📦" },
+          cancelled: { text: "Cancelled", color: "text-gray-400", emoji: "❌" }
         }[data.status || 'new'];
 
-        let itemsHtml = (data.items || []).map(i => 
+        let itemsHtml = (data.items || []).map(i =>
           `<li class="text-gray-300">${i.name} — ₹${i.price}</li>`
         ).join('');
 
@@ -864,7 +994,7 @@
 
         if (count > orderCountSnapshot && orderCountSnapshot > 0) {
           els.newOrderAlert.classList.remove('hidden');
-          new Audio('https://assets.mixkit.co/sfx/preview/mixkit-alert-quick-chime-766.mp3').play().catch(()=>{});
+          new Audio('https://assets.mixkit.co/sfx/preview/mixkit-alert-quick-chime-766.mp3').play().catch(() => { });
           setTimeout(() => els.newOrderAlert.classList.add('hidden'), 6000);
         }
         orderCountSnapshot = count;
@@ -876,7 +1006,7 @@
 
         const sorted = Object.entries(orders)
           .map(([id, o]) => ({ id, ...o }))
-          .sort((a,b) => (b.timestamp||0) - (a.timestamp||0));
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
 
         sorted.forEach(order => {
           const status = order.status || 'new';
@@ -917,7 +1047,7 @@
             <div class="mb-5">
               <h4 class="font-semibold mb-2">Items:</h4>
               <ul class="list-disc pl-6 text-gray-300 space-y-1">
-                ${(order.items||[]).map(i => `<li>${i.name} — ₹${i.price}</li>`).join('')}
+                ${(order.items || []).map(i => `<li>${i.name} — ₹${i.price}</li>`).join('')}
               </ul>
             </div>
             <div class="flex flex-wrap gap-4">
@@ -933,11 +1063,11 @@
 
     function updateOrderStatus(id, newStatus) {
       if (!confirm(`Mark as ${newStatus}?`)) return;
-      db.ref(`orders/${id}`).update({ 
+      db.ref(`orders/${id}`).update({
         status: newStatus,
         updatedAt: Date.now()
       }).then(() => alert("Updated!"))
-       .catch(err => alert("Error: " + err.message));
+        .catch(err => alert("Error: " + err.message));
     }
 
     function loadHistory() {
@@ -945,7 +1075,7 @@
       const toDate = document.getElementById('historyTo')?.value;
 
       let startTime = fromDate ? new Date(fromDate).getTime() : 0;
-      let endTime = toDate ? new Date(toDate).setHours(23,59,59,999) : Date.now();
+      let endTime = toDate ? new Date(toDate).setHours(23, 59, 59, 999) : Date.now();
 
       db.ref('orders').orderByChild('timestamp').once('value', snap => {
         const historyBody = document.getElementById('historyBody');
@@ -990,7 +1120,7 @@
           historyBody.innerHTML = '<tr><td colspan="6" class="text-center py-10 text-gray-400">No delivered orders found in this date range</td></tr>';
         }
       });
-    } 
+    }
 
     // ───────────────────────────────
     // EMPLOYEE MANAGEMENT (COMPLETE & FIXED)
@@ -1022,6 +1152,24 @@
       }).catch(err => {
         alert("Add fail: " + err.message);
       });
+    }
+    function generateQR(url) {
+      const qrDiv = document.getElementById("qrcode");
+
+      if (!qrDiv) {
+        console.log("QR div not found");
+        return;
+      }
+
+      qrDiv.innerHTML = "";
+
+      new QRCode(qrDiv, {
+        text: url,
+        width: 220,
+        height: 220
+      });
+
+      console.log("QR generated:", url);
     }
 
     function loadEmployees() {
@@ -1136,7 +1284,7 @@
     function loadSalaryList() {
       const month = document.getElementById('salaryViewMonth').value;
       const container = document.getElementById('salaryList');
-      
+
       if (!container) return;
 
       if (!month) {
@@ -1191,16 +1339,14 @@
     renderMenu();
     updateCartCount();
     // Register Service Worker for PWA
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js')
-      .then(reg => console.log('Service Worker registered!'))
-      .catch(err => console.log('Service Worker error:', err));
-  });
-}
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+          .then(reg => console.log('Service Worker registered!'))
+          .catch(err => console.log('Service Worker error:', err));
+      });
+    }
   </script>
 </body>
+
 </html>
-
-
-
